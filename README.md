@@ -22,8 +22,8 @@ Builds both apps and serves the frontend on `http://localhost:8080`
 docker compose up --build        # or: docker-compose up --build
 ```
 
-The SQLite database is stored in the `recipes-data` named volume and is
-seeded on first start.
+The SQLite database is stored in the `recipes-data` named volume. Seed it with
+sample data (see [Seeding](#seeding)).
 
 ### Development
 
@@ -56,9 +56,28 @@ npm install
 npm run dev
 ```
 
-Runs on `http://localhost:3000` and seeds the database with sample recipes on first run.
-The SQLite file is created at `backend/data/recipes.db` (gitignored). Override with
-`DATABASE_PATH` and `PORT` environment variables.
+Runs on `http://localhost:3000`. The SQLite file is created at
+`backend/data/recipes.db` (gitignored), with an empty schema. Override the
+location and port with the `DATABASE_PATH` and `PORT` environment variables.
+
+## Seeding
+
+The database starts empty. To load the sample recipes, run the seed script:
+
+```sh
+cd backend
+./scripts/seed.sh        # or: npm run seed
+```
+
+The script seeds only when the database has no recipes, so it is safe to run
+more than once.
+
+Inside Docker, run it against a running stack:
+
+```sh
+docker compose exec backend ./scripts/seed.sh
+docker compose -f docker-compose.dev.yml exec backend ./scripts/seed.sh
+```
 
 ## Frontend
 

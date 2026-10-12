@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { RecipeInput } from '../types.ts'
 import { db } from './connection.ts'
+import { initSchema } from './schema.ts'
 
 const seedRecipes: RecipeInput[] = [
   {
@@ -202,12 +203,14 @@ const seedRecipes: RecipeInput[] = [
   },
 ]
 
-export function seedIfEmpty(): void {
+export function seedDatabase(): number {
+  initSchema()
+
   const row = db.prepare('SELECT COUNT(*) AS count FROM recipes').get() as unknown as {
     count: number
   }
   if (row.count > 0) {
-    return
+    return 0
   }
 
   const insert = db.prepare(`
@@ -232,4 +235,6 @@ export function seedIfEmpty(): void {
       now,
     )
   }
+
+  return seedRecipes.length
 }

@@ -26,14 +26,13 @@ export function requestLogger(
   next()
 }
 
-function statusOf(error: unknown): number | undefined {
-  if (typeof error === 'object' && error !== null && 'status' in error) {
-    const value = Number((error as { status?: unknown }).status)
-    if (Number.isInteger(value) && value >= 400 && value < 600) {
-      return value
-    }
-  }
-  return undefined
+export function errorHandler(
+  err: unknown,
+  _req: Request,
+  res: Response,
+  _next: NextFunction,
+): void {
+  sendError(res, err)
 }
 
 export function sendError(res: Response, error: unknown): Response {
@@ -42,7 +41,9 @@ export function sendError(res: Response, error: unknown): Response {
       logger.error('request failed', error)
     }
     return error.issues
-      ? res.status(error.status).json({ error: error.message, issues: error.issues })
+      ? res
+          .status(error.status)
+          .json({ error: error.message, issues: error.issues })
       : res.status(error.status).json({ error: error.message })
   }
 
@@ -60,11 +61,12 @@ export function sendError(res: Response, error: unknown): Response {
   return res.status(500).json({ error: 'Internal server error' })
 }
 
-export function errorHandler(
-  err: unknown,
-  _req: Request,
-  res: Response,
-  _next: NextFunction,
-): void {
-  sendError(res, err)
+function statusOf(error: unknown): number | undefined {
+  if (typeof error === 'object' && error !== null && 'status' in error) {
+    const value = Number((error as { status?: unknown }).status)
+    if (Number.isInteger(value) && value >= 400 && value < 600) {
+      return value
+    }
+  }
+  return undefined
 }

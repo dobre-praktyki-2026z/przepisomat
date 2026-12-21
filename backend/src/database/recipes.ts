@@ -19,38 +19,6 @@ interface RecipeRow {
 const COLUMNS =
   'id, title, description, image, ingredients, steps, prep_time, servings, favorite, created_at, updated_at'
 
-function rowToRecipe(row: RecipeRow): Recipe {
-  return {
-    id: row.id,
-    title: row.title,
-    description: row.description,
-    image: row.image,
-    ingredients: JSON.parse(row.ingredients) as string[],
-    steps: JSON.parse(row.steps) as string[],
-    prepTime: row.prep_time,
-    servings: row.servings,
-    favorite: row.favorite === 1,
-  }
-}
-
-function insert(recipe: Recipe, createdAt: string, updatedAt: string): void {
-  db.prepare(
-    `INSERT INTO recipes (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    recipe.id,
-    recipe.title,
-    recipe.description,
-    recipe.image,
-    JSON.stringify(recipe.ingredients),
-    JSON.stringify(recipe.steps),
-    recipe.prepTime,
-    recipe.servings,
-    recipe.favorite ? 1 : 0,
-    createdAt,
-    updatedAt,
-  )
-}
-
 export function listRecipes(): Recipe[] {
   const rows = db
     .prepare(`SELECT ${COLUMNS} FROM recipes ORDER BY created_at DESC`)
@@ -122,4 +90,36 @@ export function patchRecipe(
 export function deleteRecipe(id: string): boolean {
   const result = db.prepare('DELETE FROM recipes WHERE id = ?').run(id)
   return result.changes > 0
+}
+
+function insert(recipe: Recipe, createdAt: string, updatedAt: string): void {
+  db.prepare(
+    `INSERT INTO recipes (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    recipe.id,
+    recipe.title,
+    recipe.description,
+    recipe.image,
+    JSON.stringify(recipe.ingredients),
+    JSON.stringify(recipe.steps),
+    recipe.prepTime,
+    recipe.servings,
+    recipe.favorite ? 1 : 0,
+    createdAt,
+    updatedAt,
+  )
+}
+
+function rowToRecipe(row: RecipeRow): Recipe {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    image: row.image,
+    ingredients: JSON.parse(row.ingredients) as string[],
+    steps: JSON.parse(row.steps) as string[],
+    prepTime: row.prep_time,
+    servings: row.servings,
+    favorite: row.favorite === 1,
+  }
 }
